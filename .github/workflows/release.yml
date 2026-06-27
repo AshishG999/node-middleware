@@ -89,7 +89,7 @@ jobs:
           echo "" >> RELEASE_NOTES.md
           git log --oneline "$(git rev-list --tags --max-count=1)"..HEAD >> RELEASE_NOTES.md 2>/dev/null || echo "Initial release" >> RELEASE_NOTES.md
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           body_path: RELEASE_NOTES.md
           files: dist-packages/*.tgz
