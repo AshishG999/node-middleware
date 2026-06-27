@@ -1,0 +1,35 @@
+---
+name: Bug Report
+about: Create a report to help us improve
+title: '[Bug] '
+labels: bug
+assignees: ''
+---
+
+## Description
+<!-- A clear description of the bug -->
+
+## Reproduction Steps
+1. 
+2. 
+3. 
+
+## Expected Behavior
+<!-- What should happen -->
+
+## Actual Behavior  
+<!-- What actually happens -->
+
+## Package
+<!-- Which package: @agstack/logger, @agstack/plugin-sdk, @agstack/storage-postgres, etc. -->
+
+## Environment
+- Node Version:
+- OS:
+- Package Version:
+
+## Logs / Stack Trace
+```
+```
+
+## Additional Context

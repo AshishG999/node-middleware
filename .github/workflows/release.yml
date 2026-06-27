@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - v*
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Install & build plugin-sdk
+        run: |
+          cd agstack-plugin-sdk
+          npm ci
+          npm run build
+
+      - name: Install & build logger
+        run: |
+          cd agstack-logger
+          npm ci
+          npm run build
+
+      - name: Install, build & test storage-postgres
+        run: |
+          cd agstack-storage-postgres
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test notification-webhook
+        run: |
+          cd agstack-notification-webhook
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test security
+        run: |
+          cd agstack-security
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test storage-elasticsearch
+        run: |
+          cd agstack-storage-elasticsearch
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test storage-file
+        run: |
+          cd agstack-storage-file
+          npm ci
+          npm run build
+          npm test
+
+      - name: Pack all packages
+        run: |
+          mkdir -p dist-packages
+          cd agstack-plugin-sdk && npm pack --pack-destination ../dist-packages
+          cd ../agstack-logger && npm pack --pack-destination ../dist-packages
+          cd ../agstack-storage-postgres && npm pack --pack-destination ../dist-packages
+          cd ../agstack-notification-webhook && npm pack --pack-destination ../dist-packages
+          cd ../agstack-security && npm pack --pack-destination ../dist-packages
+          cd ../agstack-storage-elasticsearch && npm pack --pack-destination ../dist-packages
+          cd ../agstack-storage-file && npm pack --pack-destination ../dist-packages
+
+      - name: Generate release notes
+        run: |
+          echo "## AGStack Monorepo Release ${{ github.ref_name }}" > RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          echo "### Packages" >> RELEASE_NOTES.md
+          for f in dist-packages/*.tgz; do
+            name=$(basename "$f" .tgz)
+            echo "- \`$name\`" >> RELEASE_NOTES.md
+          done
+          echo "" >> RELEASE_NOTES.md
+          git log --oneline "$(git rev-list --tags --max-count=1)"..HEAD >> RELEASE_NOTES.md 2>/dev/null || echo "Initial release" >> RELEASE_NOTES.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          files: dist-packages/*.tgz

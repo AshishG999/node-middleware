@@ -1,0 +1,176 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [18, 20, 22]
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: |
+            agstack-plugin-sdk/package-lock.json
+            agstack-logger/package-lock.json
+            agstack-storage-postgres/package-lock.json
+            agstack-notification-webhook/package-lock.json
+            agstack-security/package-lock.json
+            agstack-storage-elasticsearch/package-lock.json
+            agstack-storage-file/package-lock.json
+
+      - name: Install & build plugin-sdk
+        run: |
+          cd agstack-plugin-sdk
+          npm ci
+          npm run build
+
+      - name: Install & build logger
+        run: |
+          cd agstack-logger
+          npm ci
+          npm run build
+
+      - name: Install, build & test storage-postgres
+        run: |
+          cd agstack-storage-postgres
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test notification-webhook
+        run: |
+          cd agstack-notification-webhook
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test security
+        run: |
+          cd agstack-security
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test storage-elasticsearch
+        run: |
+          cd agstack-storage-elasticsearch
+          npm ci
+          npm run build
+          npm test
+
+      - name: Install, build & test storage-file
+        run: |
+          cd agstack-storage-file
+          npm ci
+          npm run build
+          npm test
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            agstack-plugin-sdk/package-lock.json
+            agstack-logger/package-lock.json
+            agstack-storage-postgres/package-lock.json
+            agstack-notification-webhook/package-lock.json
+            agstack-security/package-lock.json
+            agstack-storage-elasticsearch/package-lock.json
+            agstack-storage-file/package-lock.json
+
+      - name: Install & build plugin-sdk
+        run: |
+          cd agstack-plugin-sdk
+          npm ci
+          npm run build
+
+      - name: Install & build logger
+        run: |
+          cd agstack-logger
+          npm ci
+          npm run build
+
+      - name: Install deps for remaining packages
+        run: |
+          cd agstack-storage-postgres && npm ci
+          cd ../agstack-notification-webhook && npm ci
+          cd ../agstack-security && npm ci
+          cd ../agstack-storage-elasticsearch && npm ci
+          cd ../agstack-storage-file && npm ci
+
+      - name: Lint all packages
+        run: |
+          cd agstack-plugin-sdk && npm run lint
+          cd ../agstack-logger && npm run lint
+          cd ../agstack-storage-postgres && npm run lint
+          cd ../agstack-notification-webhook && npm run lint
+          cd ../agstack-security && npm run lint
+          cd ../agstack-storage-elasticsearch && npm run lint
+          cd ../agstack-storage-file && npm run lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            agstack-plugin-sdk/package-lock.json
+            agstack-logger/package-lock.json
+            agstack-storage-postgres/package-lock.json
+            agstack-notification-webhook/package-lock.json
+            agstack-security/package-lock.json
+            agstack-storage-elasticsearch/package-lock.json
+            agstack-storage-file/package-lock.json
+
+      - name: Install & build plugin-sdk
+        run: |
+          cd agstack-plugin-sdk
+          npm ci
+          npm run build
+
+      - name: Install & build logger
+        run: |
+          cd agstack-logger
+          npm ci
+          npm run build
+
+      - name: Install deps for remaining packages
+        run: |
+          cd agstack-storage-postgres && npm ci
+          cd ../agstack-notification-webhook && npm ci
+          cd ../agstack-security && npm ci
+          cd ../agstack-storage-elasticsearch && npm ci
+          cd ../agstack-storage-file && npm ci
+
+      - name: Typecheck all packages
+        run: |
+          cd agstack-plugin-sdk && npm run typecheck
+          cd ../agstack-logger && npm run typecheck
+          cd ../agstack-storage-postgres && npm run typecheck
+          cd ../agstack-notification-webhook && npm run typecheck
+          cd ../agstack-security && npm run typecheck
+          cd ../agstack-storage-elasticsearch && npm run typecheck
+          cd ../agstack-storage-file && npm run typecheck

@@ -1,0 +1,21 @@
+---
+name: Feature Request
+about: Suggest an idea for this project
+title: '[Feature] '
+labels: enhancement
+assignees: ''
+---
+
+## Problem Statement
+<!-- Is your feature request related to a problem? Please describe -->
+
+## Proposed Solution
+<!-- What should happen -->
+
+## Alternatives Considered
+<!-- What alternatives have you considered? -->
+
+## Package
+<!-- Which package does this affect? -->
+
+## Additional Context

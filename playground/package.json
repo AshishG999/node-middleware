@@ -1,0 +1,26 @@
+{
+  "name": "agstack-playground",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start:http": "node examples/http-server.mjs",
+    "start:express": "node examples/express-app.mjs",
+    "start:ts": "npx tsx examples/typescript-app.ts",
+    "test": "node src/verify-install.mjs"
+  },
+  "dependencies": {
+    "@agstack/logger": "^2.0.0",
+    "@agstack/plugin-sdk": "^0.1.0",
+    "@agstack/storage-postgres": "^1.0.0",
+    "@agstack/storage-file": "^0.1.0",
+    "@agstack/storage-elasticsearch": "^0.1.0",
+    "@agstack/notification-webhook": "^0.1.0",
+    "@agstack/security": "^0.1.0",
+    "express": "^4.18.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.0.0",
+    "typescript": "^5.6.0"
+  }
+}
